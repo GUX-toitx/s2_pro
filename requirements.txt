@@ -2,3 +2,8 @@ torch
 torchaudio
 transformers
 accelerate
+pykakasi
+spacy
+ginza
+ja-ginza
+japanese-personal-name-dataset
