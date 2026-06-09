@@ -39,7 +39,7 @@ def main():
         feature_extractor=processor.feature_extractor,
         torch_dtype=dtype,
         device=device,
-        return_timestamps=True if args.srt else False,
+        return_timestamps=True,
     )
 
     print(f"Transcribing: {args.input}", file=sys.stderr)

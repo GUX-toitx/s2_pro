@@ -48,13 +48,13 @@ mkdir -p "$OUTDIR"
 S2="./s2.cpp/build/s2"
 S2_ARGS="-m $MODEL -v 0 --codec-follow-backend -t ./s2.cpp/tokenizer.json --voice $VOICE -max-tokens 2048 --min-tokens-before-end 80"
 
-# Parse SRT: extract text lines
+# Parse SRT: extract text lines (remove spaces for Japanese)
 echo "=== Parsing $SRT_FILE ==="
 mapfile -t LINES < <(sed 's/\r//' "$SRT_FILE" | awk '
     /^[0-9]+$/ { next }
     /^[0-9]{2}:[0-9]{2}:[0-9]{2}/ { next }
     /^[[:space:]]*$/ { next }
-    { print }
+    { gsub(/ /, ""); print }
 ')
 
 TOTAL=${#LINES[@]}

@@ -6,8 +6,6 @@ voices/
 # Generated outputs
 samples_jp/
 tts_output/
-*.wav
-!reference.wav
 
 # Misc
 temp/
