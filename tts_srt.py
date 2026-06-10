@@ -43,11 +43,12 @@ NAME_DICT = {
     "久保建英": "くぼたけふさ",
     "中村敬斗": "なかむらけいと",
     # Forwards
-    "上田綺世": "うえだあやせ",
-    "小川諒也": "おがわりょうや",
+    "小川航基": "おがわこうき",
     "塩貝健人": "しおがいけんと",
     "鈴木唯人": "すずきゆいと",
     "後藤啓介": "ごとうけいすけ",
+    "上田綺世": "うえだあやせ",
+    "小川諒也": "おがわりょうや",
     "前田大然": "まえだだいぜん",
     # Manager
     "森保一": "もりやすはじめ",
@@ -119,7 +120,8 @@ class NameResolver:
             return NAME_DICT[name]
 
         # 2. Try to split into last + first using last name dict
-        for ln_len in range(min(4, len(name)), 0, -1):
+        # Only split if last name length >= 2 to avoid single-char false matches
+        for ln_len in range(min(4, len(name)), 1, -1):
             last_part = name[:ln_len]
             first_part = name[ln_len:]
             if last_part in self._last and first_part:
@@ -152,7 +154,10 @@ def preprocess_japanese(text: str, kakasi, resolver: NameResolver = None, use_fu
     """Preprocess Japanese text: detect names via NER and replace with hiragana."""
     # Step 1: Replace known names from NAME_DICT (longest first)
     for kanji, reading in sorted(NAME_DICT.items(), key=lambda x: len(x[0]), reverse=True):
-        text = text.replace(kanji, reading)
+        text = text.replace(kanji, reading + "、")
+    # Clean up double pauses
+    text = re.sub(r'、+', '、', text)
+    text = re.sub(r'、([\u3002！？])', r'\1', text)
 
     # Step 2: NER detect remaining person names
     if resolver:
@@ -169,7 +174,7 @@ def preprocess_japanese(text: str, kakasi, resolver: NameResolver = None, use_fu
             if reading:
                 replacements.append((ent.text, reading))
         for kanji, reading in sorted(replacements, key=lambda x: len(x[0]), reverse=True):
-            text = text.replace(kanji, reading)
+            text = text.replace(kanji, reading + "、")
 
     # Step 3: Optionally convert all remaining kanji
     if use_furigana_all:
